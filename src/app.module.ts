@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { AppController } from './app.controller';
@@ -15,12 +15,16 @@ import { RolesGuard } from './auth/guards/roles.guard';
 import { PassportModule } from '@nestjs/passport';
 import { JwtModule } from '@nestjs/jwt';
 import { HealthModule } from './health/health.module';
+import { LoggerModule } from './common/logger/logger.module';
+import { HttpTracingMiddleware } from './common/middleware/http-tracing.middleware';
+import { TracingClientSerializer } from './common/tracing/tracing-client.serializer';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+    LoggerModule.forRoot('api-gateway'),
     PassportModule,
     JwtModule.registerAsync({
       imports: [ConfigModule],
@@ -40,6 +44,7 @@ import { HealthModule } from './health/health.module';
           options: {
             host: configService.get<string>('AUTH_SERVICE_HOST'),
             port: configService.get<number>('AUTH_SERVICE_PORT'),
+            serializer: new TracingClientSerializer(),
           },
         }),
         inject: [ConfigService],
@@ -52,6 +57,7 @@ import { HealthModule } from './health/health.module';
           options: {
             host: configService.get<string>('CORE_SERVICE_HOST'),
             port: configService.get<number>('CORE_SERVICE_PORT'),
+            serializer: new TracingClientSerializer(),
           },
         }),
         inject: [ConfigService],
@@ -64,6 +70,7 @@ import { HealthModule } from './health/health.module';
           options: {
             host: configService.get<string>('POST_SERVICE_HOST'),
             port: configService.get<number>('POST_SERVICE_PORT'),
+            serializer: new TracingClientSerializer(),
           },
         }),
         inject: [ConfigService],
@@ -76,6 +83,7 @@ import { HealthModule } from './health/health.module';
           options: {
             host: configService.get<string>('USER_SERVICE_HOST'),
             port: configService.get<number>('USER_SERVICE_PORT'),
+            serializer: new TracingClientSerializer(),
           },
         }),
         inject: [ConfigService],
@@ -93,4 +101,8 @@ import { HealthModule } from './health/health.module';
   ],
   providers: [AppService, JwtStrategy, JwtAuthGuard, RolesGuard],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer) {
+    consumer.apply(HttpTracingMiddleware).forRoutes('*');
+  }
+}

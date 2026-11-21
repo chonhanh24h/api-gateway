@@ -2,9 +2,11 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { AppLogger } from './common/logger/app.logger';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const logger = new AppLogger('api-gateway');
+  const app = await NestFactory.create(AppModule, { logger });
   const configService = app.get(ConfigService);
   app.enableCors();
 
@@ -19,7 +21,13 @@ async function bootstrap() {
 
   const port = configService.get<number>('PORT') || 3000;
   await app.listen(port);
-  console.log(`API Gateway is running on: http://localhost:${port}`);
-  console.log(`Swagger UI is available on: http://localhost:${port}/api/docs`);
+  logger.log(
+    `API Gateway is running on: http://localhost:${port}`,
+    'Bootstrap',
+  );
+  logger.log(
+    `Swagger UI is available on: http://localhost:${port}/api/docs`,
+    'Bootstrap',
+  );
 }
 void bootstrap();
