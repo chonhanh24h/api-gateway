@@ -13,6 +13,7 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreateCityDto, UpdateCityDto } from './cities.dto';
 
 @Controller('cities')
 export class CitiesController {
@@ -34,13 +35,13 @@ export class CitiesController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() data: any) {
+  create(@Body() data: CreateCityDto) {
     return this.client.send({ cmd: 'create_city' }, data);
   }
 
   @UseGuards(JwtAuthGuard)
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Record<string, unknown>) {
+  update(@Param('id') id: string, @Body() data: UpdateCityDto) {
     return this.client.send(
       { cmd: 'update_city' },
       { id, updateCityDto: data },

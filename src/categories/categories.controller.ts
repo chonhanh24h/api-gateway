@@ -13,6 +13,7 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 import { ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { CreateCategoryDto, UpdateCategoryDto } from './categories.dto';
 
 @Controller('categories')
 export class CategoriesController {
@@ -34,13 +35,13 @@ export class CategoriesController {
 
   @UseGuards(JwtAuthGuard)
   @Post()
-  create(@Body() data: any) {
+  create(@Body() data: CreateCategoryDto) {
     return this.client.send({ cmd: 'create_category' }, data);
   }
 
   @UseGuards(JwtAuthGuard)
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Record<string, unknown>) {
+  update(@Param('id') id: string, @Body() data: UpdateCategoryDto) {
     return this.client.send(
       { cmd: 'update_category' },
       { id, updateCategoryDto: data },

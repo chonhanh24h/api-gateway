@@ -14,6 +14,12 @@ import { ClientProxy } from '@nestjs/microservices';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { Public } from '../auth/decorators/public.decorator';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import {
+  CreatePostDto,
+  CreateUploadUrlDto,
+  UpdatePostDto,
+  UpdatePostStatusDto,
+} from './posts.dto';
 
 @Controller('posts')
 export class PostsController {
@@ -57,7 +63,7 @@ export class PostsController {
   @UseGuards(JwtAuthGuard)
   @Post()
   create(
-    @Body() data: Record<string, unknown>,
+    @Body() data: CreatePostDto,
     @CurrentUser('userId') userId: string,
   ) {
     const payload = { ...data, userID: userId };
@@ -72,7 +78,7 @@ export class PostsController {
    */
   @UseGuards(JwtAuthGuard)
   @Post('upload-urls')
-  getUploadUrl(@Body() body: { fileName: string; fileType: string }) {
+  getUploadUrl(@Body() body: CreateUploadUrlDto) {
     return this.client.send({ cmd: 'upload_presigned_url' }, body);
   }
 
@@ -81,7 +87,7 @@ export class PostsController {
   myAdsUpdateStatus(
     @Param('id') id: string,
     @CurrentUser('userId') userId: string,
-    @Body() body: Record<string, unknown>,
+    @Body() body: UpdatePostStatusDto,
   ) {
     return this.client.send(
       { cmd: 'my_ads_update_status' },
@@ -91,7 +97,7 @@ export class PostsController {
 
   @UseGuards(JwtAuthGuard)
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Record<string, unknown>) {
+  update(@Param('id') id: string, @Body() data: UpdatePostDto) {
     return this.client.send(
       { cmd: 'update_post' },
       { id, updatePostDto: data },

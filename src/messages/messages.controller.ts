@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { MessageDto } from './message.dto';
+import { MessageDto, UpdateMessageDto } from './message.dto';
 
 @Controller('messages')
 @UseGuards(JwtAuthGuard)
@@ -34,7 +34,7 @@ export class MessagesController {
     return this.client.send({ cmd: 'create_message' }, data);
   }
   @Put(':id')
-  update(@Param('id') id: string, @Body() data: Record<string, unknown>) {
+  update(@Param('id') id: string, @Body() data: UpdateMessageDto) {
     return this.client.send(
       { cmd: 'update_message' },
       { id, updateMessageDto: data },

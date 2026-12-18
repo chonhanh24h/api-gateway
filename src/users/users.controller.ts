@@ -13,6 +13,7 @@ import {
 import { ClientProxy } from '@nestjs/microservices';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { SaveFavoriteDto, UpdateProfileDto } from './users.dto';
 
 @Controller('account')
 @UseGuards(JwtAuthGuard)
@@ -27,7 +28,7 @@ export class UsersController {
   @Put('profile')
   putMyInfo(
     @CurrentUser('userId') userId: string,
-    @Body() body: Record<string, unknown>,
+    @Body() body: UpdateProfileDto,
   ) {
     return this.client.send({ cmd: 'put_my_info' }, { userId, body });
   }
@@ -43,7 +44,7 @@ export class UsersController {
   @Post('favorites')
   saveFavorite(
     @CurrentUser('userId') userId: string,
-    @Body() body: Record<string, unknown>,
+    @Body() body: SaveFavoriteDto,
   ) {
     const normalizedBody = {
       ...body,
