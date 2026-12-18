@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import { ApiQuery } from '@nestjs/swagger';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('categories')
@@ -18,8 +19,12 @@ export class CategoriesController {
   constructor(@Inject('CORE_SERVICE') private client: ClientProxy) {}
 
   @Get()
-  findAll(@Query('parent_id') parentId?: string) {
-    return this.client.send({ cmd: 'get_all_categories' }, { parentId });
+  @ApiQuery({ name: 'parentId', required: false, type: String })
+  findAll(@Query('parentId') parentId?: string) {
+    return this.client.send(
+      { cmd: 'get_all_categories' },
+      { parentId: parentId?.trim() || undefined },
+    );
   }
 
   @Get(':id')

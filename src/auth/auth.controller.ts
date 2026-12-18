@@ -91,7 +91,7 @@ export class AuthController {
     return this.client.send({ cmd: 'register' }, data);
   }
 
-  @Post('register/request-otp')
+  @Post('register/otp')
   requestOtp(@Body() data: RegisterRequestOtpDto) {
     return this.client.send({ cmd: 'request-register-otp' }, data);
   }

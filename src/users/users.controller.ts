@@ -1,8 +1,11 @@
 import {
   Controller,
   Get,
+  Post,
   Put,
+  Delete,
   Body,
+  Param,
   Query,
   Inject,
   UseGuards,
@@ -16,7 +19,12 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 export class UsersController {
   constructor(@Inject('USER_SERVICE') private client: ClientProxy) {}
 
-  @Put('profile/update')
+  @Get('profile')
+  getProfile(@CurrentUser('userId') userId: string) {
+    return this.client.send({ cmd: 'get_profile' }, { userId });
+  }
+
+  @Put('profile')
   putMyInfo(
     @CurrentUser('userId') userId: string,
     @Body() body: Record<string, unknown>,
@@ -24,7 +32,7 @@ export class UsersController {
     return this.client.send({ cmd: 'put_my_info' }, { userId, body });
   }
 
-  @Get('my-favorite')
+  @Get('favorites')
   getFavorite(
     @CurrentUser('userId') userId: string,
     @Query() query: Record<string, unknown>,
@@ -32,29 +40,34 @@ export class UsersController {
     return this.client.send({ cmd: 'get_favorite' }, { userId, query });
   }
 
-  @Put('my-favorite/save')
+  @Post('favorites')
   saveFavorite(
     @CurrentUser('userId') userId: string,
     @Body() body: Record<string, unknown>,
   ) {
-    return this.client.send({ cmd: 'save_favorite' }, { userId, body });
+    const normalizedBody = {
+      ...body,
+      id: body.id ?? body.postId,
+    };
+    return this.client.send(
+      { cmd: 'save_favorite' },
+      { userId, body: normalizedBody },
+    );
   }
 
-  @Put('my-favorite/unsave')
+  @Delete('favorites/:postId')
   unSaveFavorite(
     @CurrentUser('userId') userId: string,
-    @Body() body: Record<string, unknown>,
+    @Param('postId') postId: string,
   ) {
-    return this.client.send({ cmd: 'unsave_favorite' }, { userId, body });
+    return this.client.send(
+      { cmd: 'unsave_favorite' },
+      { userId, body: { id: postId } },
+    );
   }
 
-  @Put('my-favorite/unsave-all')
+  @Delete('favorites')
   unSaveAllFavorite(@CurrentUser('userId') userId: string) {
     return this.client.send({ cmd: 'unsave_all_favorite' }, { userId });
-  }
-
-  @Get('profile')
-  getProfile(@CurrentUser('userId') userId: string) {
-    return this.client.send({ cmd: 'get_profile' }, { userId });
   }
 }

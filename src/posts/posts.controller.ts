@@ -27,7 +27,22 @@ export class PostsController {
   }
 
   @UseGuards(JwtAuthGuard)
-  @Get('user/:userId')
+  @Get('me')
+  myAdsDetails(
+    @CurrentUser('userId') userId: string,
+    @Query() query: Record<string, unknown>,
+  ) {
+    return this.client.send({ cmd: 'my_ads' }, { userId, query });
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('me/analytics')
+  myAdsAnalytic(@CurrentUser('userId') userId: string) {
+    return this.client.send({ cmd: 'my_ads_analytic' }, { userId });
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Get('users/:userId')
   findByUserId(@Param('userId') userId: string) {
     return this.client.send({ cmd: 'get_posts_by_user' }, userId);
   }
@@ -56,9 +71,22 @@ export class PostsController {
    * directly to S3 without hitting the backend again (Step 3).
    */
   @UseGuards(JwtAuthGuard)
-  @Post('upload-url')
+  @Post('upload-urls')
   getUploadUrl(@Body() body: { fileName: string; fileType: string }) {
     return this.client.send({ cmd: 'upload_presigned_url' }, body);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put(':id/status')
+  myAdsUpdateStatus(
+    @Param('id') id: string,
+    @CurrentUser('userId') userId: string,
+    @Body() body: Record<string, unknown>,
+  ) {
+    return this.client.send(
+      { cmd: 'my_ads_update_status' },
+      { userId, body: { ...body, id } },
+    );
   }
 
   @UseGuards(JwtAuthGuard)
@@ -74,29 +102,5 @@ export class PostsController {
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.client.send({ cmd: 'remove_post' }, id);
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Get('my-ads/analytic')
-  myAdsAnalytic(@CurrentUser('userId') userId: string) {
-    return this.client.send({ cmd: 'my_ads_analytic' }, { userId });
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Get('my-ads/list')
-  myAdsDetails(
-    @CurrentUser('userId') userId: string,
-    @Query() query: Record<string, unknown>,
-  ) {
-    return this.client.send({ cmd: 'my_ads' }, { userId, query });
-  }
-
-  @UseGuards(JwtAuthGuard)
-  @Put('my-ads/update-status')
-  myAdsUpdateStatus(
-    @CurrentUser('userId') userId: string,
-    @Body() body: Record<string, unknown>,
-  ) {
-    return this.client.send({ cmd: 'my_ads_update_status' }, { userId, body });
   }
 }
